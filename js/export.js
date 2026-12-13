@@ -1,6 +1,6 @@
 // "Receber a minha proposta": mini-formulário em vidro → PDF (jsPDF + captura da pré-visualização) → WhatsApp.
 // E-mail: precisa de um serviço de envio (função serverless com Resend ou EmailJS). Liga-se em OS_CONFIG.emailEndpoint
-// quando o site estiver alojado; dentro do artefacto não há envio de e-mail.
+// (fica para o branch feat/contact-email).
 import { $ } from './util.js';
 
 export const OS_CONFIG = { whatsapp: '258840772648', emailEndpoint: null /* ex.: 'https://os.design/api/proposta' */ };
@@ -62,17 +62,26 @@ function waText(d, who) {
   return `Olá OS Design! Sou ${who.nome} (${who.email}, ${who.wa}).\nFiz a minha proposta no editor:\n• Serviço: ${d.template.label}\n• Cores: ${d.palette.name} (${d.accent})\n• Navbar: ${d.navLabel} · Hero: ${d.heroLabel}\n• ${d.state.cards ? 'Com' : 'Sem'} cartões · ${d.state.decor ? 'com' : 'sem'} elementos · ${d.state.anim ? 'com' : 'sem'} animações` + (d.notes ? `\n• Comentários: ${d.notes}` : '') + '\nO PDF segue em anexo.';
 }
 
+// Download normal do navegador. O link #mPdfLink fica visível no resultado, para o caso de o
+// navegador bloquear o download automático (acontece no Safari do iOS depois de passos assíncronos).
+let pdfUrl = null;
+function savePdf(blob, filename) {
+  if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+  pdfUrl = URL.createObjectURL(blob);
+  const link = $('#mPdfLink'); link.href = pdfUrl; link.download = filename; link.hidden = false;
+  const a = document.createElement('a'); a.href = pdfUrl; a.download = filename; a.rel = 'noopener';
+  document.body.append(a); a.click(); a.remove();
+}
+
 async function go() {
   const who = check(); if (!who || !current) return;
+  $('#mPdfLink').hidden = true;
   const btn = $('#mGo'); btn.disabled = true; btn.firstChild.textContent = 'A gerar… ';
   const status = [];
   try {
     const blob = await buildPdf(current, who);
-    const dl = window.claude ? await window.claude.use('downloads').catch(() => null) : null;
-    if (dl) {
-      try { await dl.save({ filename: `proposta-os-design-${current.template.id}.pdf`, data: blob }); status.push(['ok', 'PDF guardado no teu dispositivo.']); }
-      catch (e) { status.push(['warn', e?.code === 'declined' ? 'Não guardaste o PDF. Podes gerá-lo outra vez.' : 'Não foi possível guardar o PDF aqui.']); }
-    } else status.push(['warn', 'Gerámos o PDF, mas esta página não consegue guardar ficheiros aqui.']);
+    savePdf(blob, `proposta-os-design-${current.template.id}.pdf`);
+    status.push(['ok', 'PDF descarregado. Se não aparecer, usa o botão "Descarregar PDF".']);
     if (OS_CONFIG.emailEndpoint) {
       try { const fd = new FormData(); fd.append('pdf', blob, 'proposta.pdf'); fd.append('to', who.email); fd.append('resumo', waText(current, who));
         const r = await fetch(OS_CONFIG.emailEndpoint, { method: 'POST', body: fd }); status.push([r.ok ? 'ok' : 'warn', r.ok ? `Enviámos a proposta para ${who.email} e para a OS Design.` : 'O envio por e-mail falhou. Usa o WhatsApp.']); }
