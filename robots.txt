@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://osdesign.co.mz/sitemap.xml
