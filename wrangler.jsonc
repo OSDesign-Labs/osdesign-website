@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers: serve this folder as a static site.
+  // Production (main) runs `npx wrangler deploy`; other branches run `npx wrangler preview`.
+  "name": "osdesign",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "."
+  },
+  // Required by `wrangler preview`. Empty: previews use the same settings as production.
+  "previews": {}
+}
