@@ -11,6 +11,8 @@ const mix = (hex, w) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n
 const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export async function initEditor({ onNext }) {
+  // O painel é só controlos: impede o envio (antes era onsubmit inline, bloqueado pela CSP).
+  $('#edPanel').addEventListener('submit', e => e.preventDefault());
   const ids = await fetch('templates/index.json').then(r => r.json());
   const T = {}; await Promise.all(ids.map(id => fetch(`templates/${id}.json`).then(r => r.json()).then(j => { T[id] = j; })));
   const pv = $('#pv'), frame = $('#pvFrame');
