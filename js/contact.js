@@ -4,11 +4,29 @@ import { $, $$, reduce } from './util.js';
 
 const NEEDS = ['website', 'identidade visual', 'design', 'desenvolvimento', 'hospedagem', 'automação', 'um pouco de tudo'];
 const WA = '258840772648';
+// Pedidos vão para o n8n (workflow "OS - Contacto"): guarda na folha de leads e avisa por e-mail.
+// Se falhar, o passo 4 mantém o WhatsApp como caminho principal.
+const WEBHOOK = 'https://osdesign.duckdns.org/webhook/os-contacto';
+
+function makeRef() {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', d = new Date(), p = n => String(n).padStart(2, '0');
+  let r = ''; for (let i = 0; i < 3; i++) r += abc[Math.floor(Math.random() * abc.length)];
+  return `OS-${p(d.getDate())}${p(d.getMonth() + 1)}${p(d.getFullYear() % 100)}-${r}`;
+}
+
+async function sendLead(data) {
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const r = await fetch(WEBHOOK, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(data), signal: ctrl.signal });
+    return r.ok;
+  } catch { return false; } finally { clearTimeout(t); }
+}
 const EASE_IO = 'cubic-bezier(.77,0,.175,1)', EASE_OUT = 'cubic-bezier(.23,1,.32,1)';
 
 export function initContact() {
   const html = document.documentElement, cv = $('#cv'), pt = $('#pt'), panel = $('#ptPanel'), mark = $('.pt-mark', pt), wheel = $('#wheel');
-  const S = { need: 0, step: 1, nome: '', email: '', wa: '', msg: '' };
+  const S = { need: 0, step: 1, nome: '', email: '', wa: '', msg: '', ref: '', sending: false };
   let open = false, busy = false, pushed = false, lastFocus = null;
 
   // ---- roda de serviços ----
@@ -74,10 +92,23 @@ export function initContact() {
       const okW = !S.wa || S.wa.replace(/\D/g, '').length >= 9; bad(w, !okW);
       $('#cvErr3').textContent = okW ? '' : 'O WhatsApp tem 9 dígitos, ex.: 84 123 4567.';
       if (!okW) return w.focus();
-      const text = `Olá OS Design! Sou ${S.nome} (${S.email}${S.wa ? ' · ' + S.wa : ''}).\nPreciso de: ${NEEDS[S.need]}.` + (S.msg ? `\n${S.msg}` : '');
+      if (S.sending) return;
+      if (!S.ref) S.ref = makeRef();
+      const text = `Olá OS Design! Sou ${S.nome} (${S.email}${S.wa ? ' · ' + S.wa : ''}).\nPreciso de: ${NEEDS[S.need]}.` + (S.msg ? `\n${S.msg}` : '') + `\nRef.: ${S.ref}`;
       $('#cvWaGo').href = `https://wa.me/${WA}?text=` + encodeURIComponent(text);
       $('#cvName').textContent = S.nome.split(' ')[0];
-      return go(4);
+      const btn = $('[data-next]', step(3)), label = btn.firstChild.textContent;
+      S.sending = true; btn.disabled = true; btn.firstChild.textContent = 'A enviar… ';
+      return sendLead({ referencia: S.ref, necessidade: NEEDS[S.need], nome: S.nome, email: S.email, whatsapp: S.wa, mensagem: S.msg,
+        pagina: location.origin + location.pathname, enviado_em: new Date().toISOString(), _gotcha: $('#cvHp').value })
+        .then(ok => {
+          S.sending = false; btn.disabled = false; btn.firstChild.textContent = label;
+          $('#cvDoneMsg').textContent = ok
+            ? `Recebemos o teu pedido (${S.ref}). Respondemos em 24h por e-mail${S.wa ? ' ou WhatsApp' : ''}.`
+            : 'Não conseguimos enviar daqui. Envia o pedido pelo WhatsApp e respondemos em 24h.';
+          $('#cvWaGo').firstChild.textContent = ok ? 'Falar já pelo WhatsApp ' : 'Enviar pelo WhatsApp ';
+          go(4);
+        });
     }
   }
   $$('[data-next]', cv).forEach(b => b.addEventListener('click', next));

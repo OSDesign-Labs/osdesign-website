@@ -287,6 +287,8 @@ a.cpill:hover { background: var(--ice); border-color: var(--ice); color: var(--n
 .bigin input:focus { outline: none; background: rgba(255,255,255,.1); }
 .bigin.bad input { border-color: #FFE08A; }
 .cv-err { min-height: 1.5em; margin: 18px 0 0; text-align: center; font: 600 16px var(--body); color: #FFE08A; }
+.cv-note { margin: 6px 0 0; text-align: center; font: 500 13px var(--body); opacity: .7; }
+.cv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .cv-done { display: grid; justify-items: center; text-align: center; gap: 22px; }
 .cv-done h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(44px, 6.4vw, 104px); line-height: .95; letter-spacing: -.035em; }
 .cv-done p { margin: 0; max-width: 40ch; font-size: 19px; line-height: 1.5; opacity: .92; }
