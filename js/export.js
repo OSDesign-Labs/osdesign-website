@@ -24,42 +24,76 @@ function check() {
   return ok && { nome: v('#mNome'), email: v('#mEmail'), wa: v('#mWa') };
 }
 
-async function capture(pv) {
-  if (!window.html2canvas) return null;
-  // captura uma cópia sem a escala da janela, para o PDF ficar nítido
-  const clone = pv.cloneNode(true); clone.style.transform = 'none';
-  const holder = document.createElement('div'); Object.assign(holder.style, { position: 'fixed', left: '-99999px', top: '0', width: '1200px', height: '760px' });
-  holder.append(clone); document.body.append(holder);
-  try { const c = await html2canvas(clone, { width: 1200, height: 760, scale: 1, useCORS: true, backgroundColor: null, logging: false }); return c.toDataURL('image/jpeg', .85); }
-  catch { return null; } finally { holder.remove(); }
+// jsPDF com as fontes base só escreve Latin-1 (+ alguns sinais do Windows-1252): emojis e outros símbolos saem como lixo.
+const pdfSafe = v => String(v ?? '').normalize('NFC').replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+  .replace(/[^\x20-\x7E\xA0-\xFF–—•…€\n]/g, '').replace(/[ \t]{2,}/g, ' ').trim();
+
+// fotografa uma cópia da página do cliente fora do ecrã, sem escala nem animações
+async function shoot(d, dev) {
+  if (!window.html2canvas || !d.snapshot) return null;
+  const el = d.snapshot(dev), w = dev === 'mob' ? 390 : 1200;
+  const holder = document.createElement('div'); Object.assign(holder.style, { position: 'fixed', left: '-99999px', top: '0', width: w + 'px' });
+  Object.assign(el.style, { position: 'relative', transform: 'none' });
+  holder.append(el); document.body.append(holder);
+  try {
+    await Promise.all([...el.querySelectorAll('img')].map(i => i.decode?.().catch(() => {})));
+    const h = Math.min(el.scrollHeight, dev === 'mob' ? 3600 : 2600);
+    const c = await html2canvas(el, { width: w, height: h, windowWidth: w, scale: dev === 'mob' ? 2 : 1, useCORS: true, backgroundColor: null, logging: false });
+    return { url: c.toDataURL('image/jpeg', .85), w: c.width, h: c.height, canvas: c };
+  } catch { return null; } finally { holder.remove(); }
 }
+// primeiro ecrã (1200 × 760) recortado da página inteira
+function crop(shot, w, h) { const c = document.createElement('canvas'); c.width = w; c.height = Math.min(h, shot.h); c.getContext('2d').drawImage(shot.canvas, 0, 0); return c.toDataURL('image/jpeg', .86); }
 
 async function buildPdf(d, who) {
   const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  const W = 210, M = 16; let y = 0;
-  doc.setFillColor(3, 17, 48); doc.rect(0, 0, W, 34, 'F');
-  doc.setTextColor(243, 247, 254); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('OS Design', M, 16);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text('Proposta inicial · ' + new Date().toLocaleDateString('pt-PT'), M, 24);
-  doc.setTextColor(70, 198, 229); doc.text('+258 84 077 2648 · @os.design.mz', W - M, 24, { align: 'right' });
-  y = 46; doc.setTextColor(2, 8, 23);
-  const row = (k, v) => { doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(94, 99, 111); doc.text(k.toUpperCase(), M, y);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(2, 8, 23); const lines = doc.splitTextToSize(v, W - M * 2 - 46); doc.text(lines, M + 46, y); y += Math.max(7, lines.length * 5.2 + 2); };
-  row('Cliente', who.nome); row('E-mail', who.email); row('WhatsApp', who.wa);
-  y += 3; doc.setDrawColor(207, 224, 255); doc.line(M, y, W - M, y); y += 9;
-  row('Serviço', d.template.label); row('Modelo', `${d.template.brand} (${d.template.domain})`); row('Cores', `${d.palette.name} · destaque ${d.accent}`);
+  const W = 210, M = 16, BOTTOM = 282; let y = 0;
+  const head = sub => { doc.setFillColor(3, 17, 48); doc.rect(0, 0, W, 34, 'F');
+    doc.setTextColor(243, 247, 254); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('OS Design', M, 16);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(sub, M, 24);
+    doc.setTextColor(70, 198, 229); doc.text('+258 84 077 2648 · @os.design.mz', W - M, 24, { align: 'right' }); y = 46; };
+  const room = h => { if (y + h > BOTTOM) { doc.addPage(); head('Proposta inicial (continuação)'); } };
+  const row = (k, v) => { const lines = doc.splitTextToSize(pdfSafe(v) || '-', W - M * 2 - 46); room(lines.length * 5.2 + 2);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(94, 99, 111); doc.text(k.toUpperCase(), M, y);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(2, 8, 23); doc.text(lines, M + 46, y); y += Math.max(6.5, lines.length * 5 + 1.8); };
+  const rule = () => { y += 2; doc.setDrawColor(207, 224, 255); doc.line(M, y, W - M, y); y += 8; };
+
+  head('Proposta inicial · ' + new Date().toLocaleDateString('pt-PT'));
+  row('Cliente', who.nome); row('E-mail', who.email); row('WhatsApp', who.wa); rule();
+  const t = d.texts || {};
+  row('Negócio', t.brand); row('Domínio sugerido', d.domain); row('Serviço', d.template.label);
+  row('Título', t.headline); row('Frase de apoio', t.sub); row('Botão principal', t.cta); rule();
+  row('Cores', `${d.palette.name} · destaque ${d.accent}`); row('Tipografia', d.fontLabel || d.template.fonts.display);
   row('Navbar', d.navLabel); row('Hero', d.heroLabel);
+  row('Funcionalidades', d.feats?.length ? d.feats.join(' · ') : 'Só a página principal');
   row('Elementos', [d.state.cards ? 'cartões' : 'sem cartões', d.state.decor ? 'elementos decorativos' : 'sem decoração', d.state.anim ? 'com animações' : 'sem animações'].join(' · '));
-  row('Imagens', d.state.img ? 'imagem própria carregada' : 'imagem do modelo');
+  row('Imagens', [d.state.logo ? 'logótipo próprio' : 'sem logótipo (texto)', d.state.img ? 'imagem própria' : 'imagem do modelo'].join(' · '));
   row('Comentários', d.notes || 'Sem comentários.');
-  const shot = await capture(d.preview);
-  if (shot) { y += 4; const iw = W - M * 2, ih = iw * 760 / 1200; doc.addImage(shot, 'JPEG', M, y, iw, ih); y += ih + 8; }
-  doc.setFontSize(9); doc.setTextColor(94, 99, 111);
-  doc.text(doc.splitTextToSize('Este documento resume as escolhas feitas no editor do site da OS Design. Os valores e o calendário seguem depois da primeira conversa.', W - M * 2), M, Math.min(y, 285));
+
+  if (d.link) { room(8); y += 1; doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(24, 93, 241); doc.textWithLink('Abrir este design no editor da OS Design  >', M + 46, y, { url: d.link }); y += 7; }
+  const [desk, mob] = [await shoot(d, 'desk'), await shoot(d, 'mob')];
+  if (desk) { // cabe no que sobra da página 1 (até 2/3 do tamanho); senão vai inteira para a seguinte
+    const ratio = Math.min(760, desk.h) / 1200, avail = BOTTOM - y - 10; let iw = W - M * 2, ih = iw * ratio;
+    if (ih > avail && avail >= ih * .6) { ih = avail; iw = ih / ratio; }
+    room(ih + 6); y += 2; doc.addImage(crop(desk, 1200, 760), 'JPEG', (W - iw) / 2, y, iw, ih); y += ih + 6; }
+
+  // página 2: a página inteira, no computador e no telemóvel, lado a lado
+  if (desk || mob) {
+    doc.addPage(); head('A página completa · computador e telemóvel');
+    const top = y, maxH = BOTTOM - top - 4, gap = 8, colD = 112, colM = W - M * 2 - colD - gap;
+    const place = (s, x, colW) => { if (!s) return; const k = Math.min(colW / s.w, maxH / s.h); doc.addImage(s.url, 'JPEG', x + (colW - s.w * k) / 2, top, s.w * k, s.h * k);
+      doc.setDrawColor(207, 224, 255); doc.rect(x + (colW - s.w * k) / 2, top, s.w * k, s.h * k); };
+    place(desk, M, colD); place(mob, M + colD + gap, colM);
+  }
+  doc.setPage(doc.getNumberOfPages()); doc.setFontSize(9); doc.setTextColor(94, 99, 111);
+  doc.text(doc.splitTextToSize('Este documento resume as escolhas feitas no editor do site da OS Design. É uma pré-visualização, não o site final. Os valores e o calendário seguem depois da primeira conversa.', W - M * 2), M, 288);
   return doc.output('blob');
 }
 
 function waText(d, who) {
-  return `Olá OS Design! Sou ${who.nome} (${who.email}, ${who.wa}).\nFiz a minha proposta no editor:\n• Serviço: ${d.template.label}\n• Cores: ${d.palette.name} (${d.accent})\n• Navbar: ${d.navLabel} · Hero: ${d.heroLabel}\n• ${d.state.cards ? 'Com' : 'Sem'} cartões · ${d.state.decor ? 'com' : 'sem'} elementos · ${d.state.anim ? 'com' : 'sem'} animações` + (d.notes ? `\n• Comentários: ${d.notes}` : '') + '\nO PDF segue em anexo.';
+  const t = d.texts || {};
+  return `Olá OS Design! Sou ${who.nome} (${who.email}, ${who.wa}).\nFiz a minha proposta no editor para *${t.brand || d.template.brand}* (${d.domain}):\n• Serviço: ${d.template.label}\n• Cores: ${d.palette.name} (${d.accent}) · Letra: ${d.fontLabel}\n• Navbar: ${d.navLabel} · Hero: ${d.heroLabel}\n• Funcionalidades: ${d.feats?.length ? d.feats.join(', ') : 'só a página principal'}`
+    + (d.notes ? `\n• Comentários: ${d.notes}` : '') + (d.link ? `\nVer o design: ${d.link}` : '') + '\nO PDF segue em anexo.';
 }
 
 // Download normal do navegador. O link #mPdfLink fica visível no resultado, para o caso de o
@@ -80,7 +114,7 @@ async function go() {
   const status = [];
   try {
     const blob = await buildPdf(current, who);
-    savePdf(blob, `proposta-os-design-${current.template.id}.pdf`);
+    savePdf(blob, `proposta-os-design-${(current.domain || current.template.id).replace(/\.co\.mz$/, '').replace(/[^a-z0-9-]/gi, '') || 'site'}.pdf`);
     status.push(['ok', 'PDF descarregado. Se não aparecer, usa o botão "Descarregar PDF".']);
     if (OS_CONFIG.emailEndpoint) {
       try { const fd = new FormData(); fd.append('pdf', blob, 'proposta.pdf'); fd.append('to', who.email); fd.append('resumo', waText(current, who));

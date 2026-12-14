@@ -58,5 +58,20 @@
    "Acompanhamento por chat"
   ]
  ],
- "art": null
+ "art": null,
+ "book": "Marca a tua sessão",
+ "shop": [
+  [
+   "Sérum calmante",
+   "1 350 MT"
+  ],
+  [
+   "Creme de dia",
+   "980 MT"
+  ],
+  [
+   "Kit completo",
+   "2 900 MT"
+  ]
+ ]
 }

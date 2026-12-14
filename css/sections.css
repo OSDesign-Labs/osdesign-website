@@ -181,38 +181,10 @@
 .upload button { height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; }
 .ed-panel textarea { width: 100%; min-height: 90px; border-radius: 10px; border: 1px solid var(--glass-line); background: rgba(243,247,254,.04); color: var(--ice); padding: 10px 12px; font: 14px/1.5 var(--body); resize: vertical; }
 .ed-stage { padding: 18px; display: grid; gap: 16px; align-content: start; min-width: 0; }
-.pv-frame { position: relative; width: 100%; aspect-ratio: 1200 / 760; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); }
-.pv { position: absolute; left: 0; top: 0; width: 1200px; height: 760px; transform-origin: 0 0; overflow: hidden; }
 .ed-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; align-items: center; }
 .ed-actions .note { margin-right: auto; font-size: 13px; color: var(--muted); }
 
-/* pré-visualização do template */
-.pv * { box-sizing: border-box; }
-.pv .n { position: absolute; left: 48px; right: 48px; top: 26px; height: 52px; display: flex; align-items: center; gap: 28px; font-size: 15px; z-index: 4; }
-.pv .n .lg { font-family: var(--pd); font-size: 26px; margin-right: auto; }
-.pv .n .b { padding: 12px 20px; border-radius: var(--pr); background: var(--pa); color: var(--pao); font-weight: 700; }
-.pv .n.centered { justify-content: center; } .pv .n.centered .lg { margin: 0 24px; order: 2; } .pv .n.centered .l1 > span { order: 1; } .pv .n.centered .l2 > span { order: 3; } .pv .n.centered .b { display: none; }
-.pv .n.floating { left: 200px; right: 200px; padding: 0 8px 0 22px; border-radius: 999px; background: var(--pglass); border: 1px solid var(--pline); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.pv .n.minimal span:not(.lg):not(.menu) { display: none; } .pv .n .menu { display: none; width: 28px; height: 16px; border-block: 2.5px solid currentColor; } .pv .n.minimal .menu { display: block; }
-.pv .n .lk { display: contents; }
-.pv .hd { position: absolute; z-index: 3; }
-.pv .hd h1 { margin: 0; font-family: var(--pd); font-weight: var(--pdw); font-size: 78px; line-height: .95; letter-spacing: -.02em; }
-.pv .hd p { margin: 18px 0 0; font-size: 19px; line-height: 1.5; max-width: 470px; opacity: .8; }
-.pv .hd .cta { margin-top: 26px; display: inline-flex; padding: 16px 26px; border-radius: var(--pr); background: var(--pa); color: var(--pao); font-weight: 700; font-size: 17px; }
-.pv .img { position: absolute; background: var(--pimg) center / cover no-repeat; }
-.pv.h-split .hd { left: 48px; top: 150px; width: 520px; } .pv.h-split .img { right: 48px; top: 120px; width: 560px; height: 420px; border-radius: 22px; }
-.pv.h-full .img { inset: 0; } .pv.h-full::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(90deg, var(--pov1) 0%, var(--pov2) 55%, transparent); }
-.pv.h-full .hd { left: 48px; top: 190px; width: 620px; }
-.pv.h-angle .hd { left: 48px; top: 150px; width: 520px; } .pv.h-angle .block { position: absolute; left: 820px; top: 210px; width: 230px; height: 400px; border-radius: 26px; background: linear-gradient(160deg, var(--pb1), var(--pb2)); z-index: 1; }
-.pv.h-angle .img { left: 640px; top: 150px; width: 300px; height: 430px; border-radius: 20px; transform: rotate(12deg); transform-origin: bottom center; z-index: 2; box-shadow: 30px 40px 40px rgba(0,0,0,.25); background-size: cover; border: 8px solid #fff; }
-.pv.h-angle .img.prod { border: 0; box-shadow: none; background-size: contain; filter: drop-shadow(30px 40px 30px rgba(0,0,0,.25)); width: 180px; left: 700px; top: 120px; height: 490px; }
-.pv.h-type .hd { left: 48px; right: 48px; top: 170px; } .pv.h-type .hd h1 { font-size: 132px; max-width: none; } .pv.h-type .img { display: none; }
-.pv .cards { position: absolute; left: 48px; right: 48px; bottom: 34px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; z-index: 3; }
-.pv .cards div { padding: 18px 20px; border-radius: 14px; background: var(--psf); color: var(--pfg); display: grid; gap: 4px; box-shadow: 0 16px 30px -18px rgba(0,0,0,.4); }
-.pv .cards b { font-size: 16px; } .pv .cards span { font-size: 13px; opacity: .7; }
-.pv .dec { position: absolute; border-radius: 50%; z-index: 1; pointer-events: none; }
-.pv.anim .img { animation: kb 9s ease-in-out infinite alternate; } .pv.anim .dec { animation: flo 6s ease-in-out infinite alternate; } .pv.anim.h-angle .img { animation: flo2 5s ease-in-out infinite alternate; }
-@keyframes kb { to { transform: scale(1.06); } } @keyframes flo { to { transform: translateY(-18px); } } @keyframes flo2 { to { transform: rotate(9deg) translateY(-10px); } }
+/* pré-visualização do template: ver css/editor.css */
 
 /* proposta: formulário em vidro */
 .modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(2,8,23,.6); }

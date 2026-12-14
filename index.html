@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/sections.css">
 <link rel="stylesheet" href="css/v3.css">
+<link rel="stylesheet" href="css/editor.css">
 <link rel="canonical" href="https://osdesign.co.mz/">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -288,29 +289,52 @@
     <div class="ed-copy">
       <div class="eyebrow"><span>05 / Editor</span></div>
       <h2 id="ed-title">Aqui és tu quem <span class="it">decide.</span></h2>
-      <p>Escolhe o tipo de negócio, e o modelo já vem pronto a editar. Mudas as cores, a navbar, o hero, os cartões e as tuas imagens, e vês o resultado na hora.</p>
+      <p>Escolhe o tipo de negócio e o modelo já vem pronto a editar. Escreve o nome do teu negócio, põe o teu logótipo, escolhe cores, letra e secções, e vê o resultado no computador e no telemóvel.</p>
       <ol><li>Escolhe o serviço</li><li>Ajusta o estilo</li><li>Recebe a proposta em PDF</li></ol>
     </div>
     <div class="ed-win" id="edWin">
       <div class="chrome ed-chrome"><i></i><i></i><i></i><span class="lab" id="edUrl">o-teu-site.co.mz — editor</span><span class="live">Ao vivo</span></div>
       <div class="ed-pills" role="group" aria-label="Tipo de negócio" id="edPills"></div>
       <div class="ed-body">
-        <form class="ed-panel" id="edPanel">
-          <fieldset class="ctl"><legend>Cores</legend><div class="palettes" id="edPal"></div><label class="picker"><input type="color" id="edAccent" value="#185DF1"> Cor de destaque à tua escolha</label></fieldset>
+        <form class="ed-panel" id="edPanel" aria-label="Controlos do editor">
+          <fieldset class="ctl"><legend>O teu negócio</legend>
+            <label class="ed-f">Nome<input type="text" id="edT-brand" autocomplete="organization" spellcheck="false"></label>
+            <label class="ed-f">Título<input type="text" id="edT-headline"></label>
+            <label class="ed-f">Frase de apoio<textarea id="edT-sub" rows="2"></textarea></label>
+            <label class="ed-f">Botão principal<input type="text" id="edT-cta"></label>
+            <div class="upload"><label for="edLogo">Carregar logótipo</label><input type="file" id="edLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button type="button" id="edLogoReset" hidden>Remover</button></div>
+            <span class="ed-note">Dica: também podes clicar nos textos da pré-visualização.</span>
+          </fieldset>
+          <fieldset class="ctl"><legend>Cores</legend><div class="palettes" id="edPal"></div><label class="picker"><input type="color" id="edAccent" value="#185DF1"> Cor de destaque à tua escolha</label><span class="ed-note contrast" id="edContrast" aria-live="polite"></span></fieldset>
+          <fieldset class="ctl"><legend>Tipografia</legend><div class="seg fonts" id="edFont"></div></fieldset>
           <fieldset class="ctl"><legend>Navbar</legend><div class="seg" id="edNav"></div></fieldset>
           <fieldset class="ctl"><legend>Hero</legend><div class="seg" id="edHero"></div></fieldset>
+          <fieldset class="ctl"><legend>Secções e funcionalidades</legend><div class="chips" id="edFeats"></div></fieldset>
           <fieldset class="ctl"><legend>Elementos</legend>
             <label class="tog">Cartões <input type="checkbox" id="edCards" checked></label>
             <label class="tog">Elementos decorativos <input type="checkbox" id="edDecor" checked></label>
             <label class="tog">Animações <input type="checkbox" id="edAnim" checked></label>
           </fieldset>
-          <fieldset class="ctl"><legend>Imagens</legend><div class="upload"><label for="edImg">Carregar a minha imagem</label><input type="file" id="edImg" accept="image/*"><button type="button" id="edImgReset" hidden>Repor</button></div><span class="ed-note">A imagem fica no teu navegador. Não é enviada.</span></fieldset>
-          <fieldset class="ctl"><legend>Comentários</legend><textarea id="edNotes" placeholder="Ex.: quero botão de WhatsApp fixo e uma página de menu."></textarea></fieldset>
+          <fieldset class="ctl"><legend>Imagem principal</legend><div class="upload"><label for="edImg">Carregar a minha imagem</label><input type="file" id="edImg" accept="image/*"><button type="button" id="edImgReset" hidden>Repor</button></div><span class="ed-note">As imagens ficam no teu navegador. Não são enviadas.</span></fieldset>
+          <fieldset class="ctl"><legend>Comentários</legend><textarea id="edNotes" placeholder="Ex.: quero uma página de menu e fotos dos pratos."></textarea></fieldset>
         </form>
         <div class="ed-stage">
-          <div class="pv-frame" id="pvFrame"><div class="pv" id="pv"></div></div>
-          <div class="ed-actions"><span class="note" id="edSummary"></span><button class="pbtn solid" type="button" id="edPropose">Receber a minha proposta <span class="pbtn-ar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button><button class="pbtn line" type="button" id="edNext">Seguir em frente →</button></div>
+          <div class="ed-tools">
+            <div class="ed-dev" id="edDev" role="group" aria-label="Ver em"><button type="button" data-d="desk" aria-pressed="true" aria-label="Computador"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 17h6M10 13.5V17"/></svg><span class="xl">Computador</span></button><button type="button" data-d="mob" aria-pressed="false" aria-label="Telemóvel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="2" width="9" height="16" rx="2"/><path d="M9 15h2"/></svg><span class="xl">Telemóvel</span></button></div>
+            <span class="sp"></span>
+            <button type="button" class="ed-ic" id="edUndo" aria-label="Desfazer" title="Desfazer (Ctrl+Z)" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5 3 9l4 4"/><path d="M3 9h9a5 5 0 0 1 0 10h-2"/></svg></button>
+            <button type="button" class="ed-ic" id="edRedo" aria-label="Refazer" title="Refazer (Ctrl+Shift+Z)" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 5 4 4-4 4"/><path d="M17 9H8a5 5 0 0 0 0 10h2"/></svg></button>
+            <button type="button" class="ed-txtbtn" id="edReset">Repor</button>
+            <button type="button" class="ed-txtbtn" id="edShare">Partilhar<span class="xl"> link</span></button>
+          </div>
+          <div class="pv-frame desk" id="pvFrame">
+            <div class="pv-scroll" id="pvScroll" data-lenis-prevent tabindex="0" aria-label="Pré-visualização do site (desliza para ver mais)"><div class="pv-sizer" id="pvSizer"><div class="pv" id="pv"></div></div></div>
+            <span class="pv-wa" id="pvWa" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.5 3.9c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3Z"/></svg></span>
+            <span class="pv-hint" id="pvHint" hidden aria-hidden="true">Desliza para ver mais ↓</span>
+          </div>
+          <p class="ed-status" id="edStatus" role="status" aria-live="polite"></p>
         </div>
+        <div class="ed-actions"><span class="note" id="edSummary"></span><button class="pbtn line" type="button" id="edNext">Seguir em frente →</button><button class="pbtn solid" type="button" id="edPropose">Receber a minha proposta <span class="pbtn-ar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button></div>
       </div>
     </div>
   </div>
