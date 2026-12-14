@@ -99,7 +99,7 @@ export async function initEditor({ onNext, onShared } = {}) {
     for (const k in v) el.style.setProperty(k, v[k]);
     const navCls = { classic: '', centered: 'centered', glass: 'floating', minimal: 'minimal' }[s.nav];
     const has = k => s.feats.includes(k);
-    const brand = s.logo ? `<span class="lg logo"><img src="${s.logo}" alt="${escH(tx('brand'))}"></span>` : `<span class="lg" data-k="brand">${escH(tx('brand'))}</span>`;
+    const brand = s.logo ? `<span class="lg logo"><img src="${escH(s.logo)}" alt="${escH(tx('brand'))}"></span>` : `<span class="lg" data-k="brand">${escH(tx('brand'))}</span>`;
     const lang = has('en') ? '<span class="lang">PT · <b>EN</b></span>' : '';
     const useProduct = s.hero === 'angle' && t.product && !s.img;
     const imgEl = `<div class="img${useProduct ? ' prod' : ''}"${useProduct ? ` style="background-image:url('${abs(t.product)}')"` : ''}></div>`;
@@ -109,11 +109,11 @@ export async function initEditor({ onNext, onShared } = {}) {
     let top;
     if (dev === 'desk') {
       const [l1, l2] = [t.links.slice(0, 2), t.links.slice(2)];
-      const dec = s.decor ? `<i class="dec" style="width:340px;height:340px;right:-90px;top:-110px;background:${accent};opacity:.22"></i><i class="dec" style="width:140px;height:140px;left:520px;top:560px;border:14px solid ${accent};opacity:.35"></i>` : '';
+      const dec = s.decor ? `<i class="dec" style="width:340px;height:340px;right:-90px;top:-110px;background:var(--pa);opacity:.22"></i><i class="dec" style="width:140px;height:140px;left:520px;top:560px;border:14px solid var(--pa);opacity:.35"></i>` : '';
       top = `<div class="n ${navCls}"><span class="l1 lk">${l1.map(x => `<span>${escH(x)}</span>`).join('')}</span>${brand}<span class="l2 lk">${l2.map(x => `<span>${escH(x)}</span>`).join('')}</span>${lang}<span class="b" data-k="cta">${escH(tx('cta'))}</span><span class="menu"></span></div>
         ${dec}${s.hero === 'angle' ? '<div class="block"></div>' : ''}${imgEl}${hd}${cards}${wa}`;
     } else {
-      const dec = s.decor ? `<i class="dec" style="width:200px;height:200px;right:-70px;top:-60px;background:${accent};opacity:.22"></i><i class="dec" style="width:90px;height:90px;right:-34px;top:300px;border:10px solid ${accent};opacity:.3"></i>` : '';
+      const dec = s.decor ? `<i class="dec" style="width:200px;height:200px;right:-70px;top:-60px;background:var(--pa);opacity:.22"></i><i class="dec" style="width:90px;height:90px;right:-34px;top:300px;border:10px solid var(--pa);opacity:.3"></i>` : '';
       const vis = s.hero === 'angle' ? `<div class="vis"><div class="block"></div>${imgEl}</div>` : s.hero === 'type' ? '' : imgEl;
       top = `${dec}<div class="n ${navCls}">${brand}${lang}<span class="menu"></span></div>${vis}${hd}${wa}`;
     }
@@ -156,7 +156,7 @@ export async function initEditor({ onNext, onShared } = {}) {
     S.feats = S.feats.includes(k) ? S.feats.filter(x => x !== k) : FEATS.map(f => f[0]).filter(x => x === k || S.feats.includes(x)); change(); });
   $('#edPills').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.t === S.tpl) return; load(b.dataset.t); });
   $('#edPal').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.pal = +b.dataset.i; S.accent = null; change(); });
-  $('#edAccent').addEventListener('input', e => { S.accent = e.target.value.toLowerCase(); colors(); commitSoon(); });
+  $('#edAccent').addEventListener('input', e => { if (!isHex(e.target.value)) return; S.accent = e.target.value.toLowerCase(); colors(); commitSoon(); });
   [['#edCards', 'cards'], ['#edDecor', 'decor'], ['#edAnim', 'anim']].forEach(([sel, k]) => $(sel).addEventListener('change', e => { S[k] = e.target.checked; change(); }));
 
   // textos: o campo mostra sempre o texto em uso; só guardamos o que difere do modelo
@@ -182,7 +182,7 @@ export async function initEditor({ onNext, onShared } = {}) {
   }
   const upload = (input, key, resetBtn, ...dims) => {
     input.addEventListener('change', async () => { const f = input.files?.[0]; if (!f) return;
-      try { S[key] = await readImage(f, ...dims); resetBtn.hidden = false; change(); say(key === 'logo' ? 'Logótipo aplicado.' : 'Imagem aplicada.'); }
+      try { const url = await readImage(f, ...dims); if (!isImg(url)) throw new Error('Não foi possível ler esta imagem.'); S[key] = url; resetBtn.hidden = false; change(); say(key === 'logo' ? 'Logótipo aplicado.' : 'Imagem aplicada.'); }
       catch (err) { say(err.message, true); } input.value = ''; });
     resetBtn.addEventListener('click', () => { S[key] = null; resetBtn.hidden = true; change(); });
   };
@@ -230,7 +230,6 @@ export async function initEditor({ onNext, onShared } = {}) {
   function colors() {
     const { p, accent } = look(S);
     for (const [k, v] of [['--pa', accent], ['--pao', onColor(accent)], ['--pb1', mix(accent, .3)], ['--pb2', mix(accent, .7)]]) pv.style.setProperty(k, v);
-    $$('.dec', pv).forEach((d, i) => { if (i) d.style.borderColor = accent; else d.style.background = accent; });
     if (!S.img && !T[S.tpl].image && !T[S.tpl].art) pv.style.setProperty('--pimg', `linear-gradient(135deg, ${mix(accent, .45)}, ${accent})`);
     $$('#edPal button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === S.pal && !S.accent)));
     const cta = contrast(accent, onColor(accent)), edge = contrast(accent, p.bg), c = $('#edContrast');
