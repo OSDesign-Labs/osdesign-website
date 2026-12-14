@@ -636,6 +636,7 @@
   <div class="cv-card">
     <div class="cv-top"><a class="brand" href="#topo" id="cvHome"><svg aria-hidden="true" fill="currentColor"><use href="#os-s"/></svg>OS Design</a><button class="npill ghost" type="button" id="cvBack"><span aria-hidden="true">←</span> Voltar ao site</button></div>
     <form class="cv-form" id="cvForm" novalidate>
+      <div class="cv-hp" aria-hidden="true"><label>Não preencher <input id="cvHp" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
       <div class="cv-step" data-step="1">
         <div class="cv-s1">
           <h2 class="cv-need" id="cvTitle">Preciso de</h2>
@@ -660,11 +661,12 @@
           <button class="npill solid big" type="button" data-next>Enviar <span class="ar" aria-hidden="true">→</span></button>
         </div>
         <p class="cv-err" id="cvErr3" aria-live="polite"></p>
+        <p class="cv-note">Ao enviar, a OS Design usa estes dados só para responder ao teu pedido.</p>
       </div>
       <div class="cv-step" data-step="4" hidden>
         <div class="cv-done">
           <h2>Kanimambo, <span id="cvName">tu</span>!</h2>
-          <p>O teu pedido está pronto. Envia-o pelo WhatsApp e respondemos em 24h.</p>
+          <p id="cvDoneMsg">O teu pedido está pronto. Envia-o pelo WhatsApp e respondemos em 24h.</p>
           <div class="cv-row"><a class="npill solid big" id="cvWaGo" href="https://wa.me/258840772648" target="_blank" rel="noopener">Enviar pelo WhatsApp <span class="ar" aria-hidden="true">→</span></a><button class="npill ghost big" type="button" id="cvEdit">Editar</button></div>
         </div>
       </div>
