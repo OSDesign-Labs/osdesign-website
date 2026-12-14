@@ -58,5 +58,20 @@
    "Maputo e Matola"
   ]
  ],
- "art": null
+ "art": null,
+ "book": "Agenda a tua entrega",
+ "shop": [
+  [
+   "Cesto de palha",
+   "1 450 MT"
+  ],
+  [
+   "Jarra de barro",
+   "890 MT"
+  ],
+  [
+   "Candeeiro de bambu",
+   "2 300 MT"
+  ]
+ ]
 }

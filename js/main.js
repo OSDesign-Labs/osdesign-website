@@ -37,7 +37,7 @@ const proc = initProcess();
 const maint = initMaintenance();
 const work = initWork();
 initExport();
-initEditor({ onNext: () => scrollToEl($('#processoB')) }).catch(() => { $('#edSummary').textContent = 'Não foi possível carregar os modelos.'; });
+initEditor({ onNext: () => scrollToEl($('#processoB')), onShared: () => setTimeout(() => scrollToEl($('#editor')), 300) }).catch(() => { $('#edSummary').textContent = 'Não foi possível carregar os modelos.'; });
 
 // faixa Capulana OS: no hero em stop motion (entra da esquerda quando o hero assenta, sai quando desces); no manifesto contínua
 const capImg = new Image(); capImg.src = 'assets/os/capulana-band.jpg';

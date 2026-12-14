@@ -396,10 +396,7 @@ html.cv-open, html.cv-open body { overflow: hidden; }
 /* editor mais baixo: o painel rola por dentro e a pré-visualização ajusta-se à altura */
 .ed-body { min-height: 0; }
 @media (min-width: 1101px) {
-  .ed-body { height: min(560px, calc(100vh - 250px)); }
-  .ed-panel { max-height: none; height: 100%; overflow: auto; }
-  .ed-stage { min-height: 0; grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; }
-  .pv-frame { width: auto; height: 100%; max-width: 100%; justify-self: center; }
+  /* editor: ver css/editor.css */
   .editor { padding-block: 110px 80px; }
 }
 @media (min-width: 1024px) { .work.slide .work-pin { grid-template-columns: minmax(0, 1fr); } .work.slide .work-track { width: max-content; } }

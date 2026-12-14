@@ -27,7 +27,7 @@
    "name": "Terracota",
    "bg": "#F4EDE6",
    "fg": "#2A1E1A",
-   "accent": "#C8553D",
+   "accent": "#C35037",
    "surface": "#FFFFFF"
   },
   {
@@ -57,6 +57,21 @@
   [
    "Eventos",
    "Casamentos e lançamentos"
+  ]
+ ],
+ "book": "Marca uma conversa",
+ "shop": [
+  [
+   "Mentoria 1:1",
+   "2 500 MT"
+  ],
+  [
+   "Workshop",
+   "1 500 MT"
+  ],
+  [
+   "E-book",
+   "450 MT"
   ]
  ]
 }

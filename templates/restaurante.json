@@ -33,7 +33,7 @@
    "name": "Piri-piri",
    "bg": "#FFF6EC",
    "fg": "#2A1A14",
-   "accent": "#D9442B",
+   "accent": "#D43F26",
    "surface": "#FFFFFF"
   },
   {
@@ -58,5 +58,20 @@
    "Música ao vivo às sextas"
   ]
  ],
- "art": null
+ "art": null,
+ "book": "Reserva a tua mesa",
+ "shop": [
+  [
+   "Matapa da casa",
+   "650 MT"
+  ],
+  [
+   "Caril de caranguejo",
+   "1 200 MT"
+  ],
+  [
+   "Prego no pão",
+   "350 MT"
+  ]
+ ]
 }

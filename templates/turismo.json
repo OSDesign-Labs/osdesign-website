@@ -33,7 +33,7 @@
    "name": "Acácia",
    "bg": "#F4EEDF",
    "fg": "#2F3B22",
-   "accent": "#6B7F2A",
+   "accent": "#687B29",
    "surface": "#FFFFFF"
   },
   {
@@ -58,5 +58,20 @@
    "Do aeródromo local"
   ]
  ],
- "art": null
+ "art": null,
+ "book": "Reserva a tua estadia",
+ "shop": [
+  [
+   "Noite em bangalô",
+   "6 800 MT"
+  ],
+  [
+   "Passeio de dhow",
+   "2 200 MT"
+  ],
+  [
+   "Mergulho guiado",
+   "3 900 MT"
+  ]
+ ]
 }

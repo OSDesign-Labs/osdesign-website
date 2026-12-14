@@ -58,5 +58,20 @@
    "Mentoria",
    "Sessões mensais"
   ]
+ ],
+ "book": "Marca uma reunião",
+ "shop": [
+  [
+   "Sessão de diagnóstico",
+   "3 500 MT"
+  ],
+  [
+   "Plano anual",
+   "45 000 MT"
+  ],
+  [
+   "Formação de equipa",
+   "12 000 MT"
+  ]
  ]
 }
